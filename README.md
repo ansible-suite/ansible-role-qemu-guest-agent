@@ -1,54 +1,49 @@
-# Ansible role: QEMU Guest Agent (Proxmox)
+# qemu_guest_agent
 
-Ansible role pro instalaci a správu nástrojů pro hosty v prostředí Proxmox VE (KVM/QEMU) ve formě balíčku `qemu-guest-agent`.
+1. [Overview](#overview)
+1. [Supported platforms](#supported-platforms)
+1. [Requirements](#requirements)
+1. [Role variables](#role-variables)
+     * [qemu_guest_agent_enabled](#qemu_guest_agent_enabled)
+1. [Example `requirements.yml` for Ansible site](#example-requirementsyml-for-ansible-site)
+1. [Example playbook](#example-playbook)
+1. [Development](#development)
+1. [License](#license)
 
-## Co role provádí
+# Role: ansible-suite.qemu_guest_agent
 
-Role se provede pouze na hostech, u kterých Ansible zjistí:
+## Overview
 
-```yaml
-ansible_facts["virtualization_type"] in ["kvm", "qemu"]
-```
+This role installs and manages `qemu-guest-agent`, the guest tools for virtual
+machines running on Proxmox VE (KVM/QEMU).
 
-Pokud je role povolená, provede následující kroky:
+The role is disabled by default. When enabled, it:
 
-- nainstaluje balíček `qemu-guest-agent`,
-- zajistí spuštění služby `qemu-guest-agent`,
-- nastaví službu `qemu-guest-agent` tak, aby se spouštěla po startu systému.
-Na hostech, které nejsou virtualizované pod KVM/QEMU, se úlohy přeskočí.
+- installs the `qemu-guest-agent` package,
+- starts the `qemu-guest-agent` service,
+- enables the service to start at boot.
 
-## Podporované systémy
+It runs only on hosts where `ansible_facts['virtualization_type']` is `kvm` or
+`qemu` and the OS family is Debian or RedHat. Other hosts are skipped.
 
-- Red Hat Enterprise Linux a kompatibilní distribuce: 8, 9
+## Supported platforms
+
+- Red Hat Enterprise Linux and compatible distributions: 8, 9
 - Debian: Bullseye, Bookworm
 - Ubuntu: Focal, Jammy
 
-## Proměnné
+## Requirements
 
-### `qemu_guest_agent_enabled`
-Určuje, zda má role instalaci a správu QEMU Guest Agenta provádět. Výchozí hodnota je `false`.
+- Ansible 2.12 or newer
+- `become` privileges to install packages and manage services
+- a package manager with access to the `qemu-guest-agent` package
 
-```yaml
-qemu_guest_agent_enabled: true
-```
+## Role variables
 
-## Použití
-Role lze přidat do playbooku takto:
+### qemu_guest_agent_enabled
 
-```yaml
----
-- name: Instalace QEMU Guest Agent (Proxmox Tools)
-  hosts: all
-  become: true
-
-  vars:
-    qemu_guest_agent_enabled: true
-
-  roles:
-    - ansible-suite.qemu_guest_agent
-```
-
-Případně lze proměnnou nastavit v inventáři:
+**Boolean**. Whether the role installs and manages the QEMU Guest Agent.
+Defaults to `false`.
 
 ```yaml
 qemu_guest_agent_enabled: true
@@ -57,14 +52,49 @@ qemu_guest_agent_enabled: true
 ## Example `requirements.yml` for Ansible site
 
 ```yaml
+---
 roles:
   - name: ansible-suite.qemu_guest_agent
-    src: https://github.com/ansible-suite/ansible-role-qemu-guest-agent.git
+    src: git+https://github.com/ansible-suite/ansible-role-qemu-guest-agent.git
 ```
 
-Při použití role musí mít cílový host dostupný balíčkovací systém a oprávnění pro instalaci balíčků a správu systémových služeb.
+## Example playbook
 
-## Požadavky
+```yaml
+---
+- name: Install QEMU Guest Agent
+  hosts: all
+  become: true
+  vars:
+    qemu_guest_agent_enabled: true
+  roles:
+    - ansible-suite.qemu_guest_agent
+```
 
-- Ansible 2.12 nebo novější
-- oprávnění `become` pro instalaci balíčků a správu služby
+The variable can also be set in the inventory:
+
+```yaml
+qemu_guest_agent_enabled: true
+```
+
+
+## Development
+
+README.md is **not generated manually**. It is assembled from `docs/*.md` and
+comments in `defaults/main.yml` (and `vars/*.yml`):
+
+```bash
+make        # help
+make doc    # regenerate README.md
+make lint   # ansible-lint + yamllint
+```
+
+Manually maintained sections of the README are in `docs/`. Comments must be in
+English. If the role gets `defaults/main.yml` or `vars/`, their comments are
+added to the README automatically.
+
+
+## License
+
+[MIT](LICENSE)
+
